@@ -1,0 +1,41 @@
+@model UnsubscribeViewModel
+@{
+    ViewData["Title"] = "Unsubscribe";
+    var club = Tenant.Club!;
+}
+
+<div class="card mx-auto max-w-lg">
+    <h1 class="mb-4 text-2xl font-bold">Stop @club.Name emails</h1>
+
+    @if (Model.TeamName is null)
+    {
+        <p class="text-sm text-slate-600">This unsubscribe link isn't valid. Use the link at the bottom of a recent team email, or ask the team's coach to remove you.</p>
+    }
+    else if (Model.Done)
+    {
+        <p class="text-sm text-slate-700">
+            If <strong>@Model.Email</strong> is a guardian contact for @Model.TeamName, it won't get any more @club.Name announcement emails.
+            If you change your mind, ask a coach to add you back.
+        </p>
+    }
+    else
+    {
+        <p class="mb-6 text-sm text-slate-600">
+            You got this link in an email about <strong>@Model.TeamName</strong>. Enter the address that email was sent to, and it will stop getting @club.Name announcement emails.
+        </p>
+
+        <form method="post" asp-action="Index" asp-route-club="@club.Slug" class="space-y-4">
+            <div asp-validation-summary="ModelOnly"></div>
+            <div>
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-input" type="email" autocomplete="email" />
+                <span asp-validation-for="Email"></span>
+            </div>
+            <button type="submit" class="btn-danger">Unsubscribe</button>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

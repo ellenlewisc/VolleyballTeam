@@ -1,0 +1,69 @@
+@model AnnouncementsPageViewModel
+@{
+    var team = Model.Team;
+    var slug = Tenant.Club!.Slug;
+    var zone = ClubTime.Zone(Tenant.Club.TimeZoneId);
+    ViewData["Title"] = $"{team.DisplayName} announcements";
+    var canEdit = Model.Access.CanEdit;
+}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="mb-1 text-sm text-slate-500">
+            <a class="hover:underline" asp-controller="TeamSeasons" asp-action="Show" asp-route-club="@slug" asp-route-id="@team.Id">@team.DisplayName</a> · @team.SeasonName
+        </p>
+        <h1 class="text-2xl font-bold">Announcements</h1>
+    </div>
+    @if (canEdit)
+    {
+        <a class="btn-primary" asp-action="Create" asp-route-club="@slug" asp-route-id="@team.Id">New announcement</a>
+    }
+</div>
+
+@if (Model.Announcements.Count == 0)
+{
+    <div class="card text-slate-600">No announcements yet.</div>
+}
+else
+{
+    <div class="space-y-4">
+        @foreach (var item in Model.Announcements)
+        {
+            var posted = ClubTime.ToLocal(item.PostedAtUtc, zone);
+            <article class="card">
+                <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold">@item.Title</h2>
+                        <p class="text-sm text-slate-500">
+                            @posted.ToString("ddd, MMM d, h:mm tt")@(item.AuthorName is null ? "" : $" · {item.AuthorName}")
+                        </p>
+                    </div>
+                    @if (item.EmailedAt is not null)
+                    {
+                        <span class="inline-block rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">Emailed to @item.RecipientCount</span>
+                    }
+                    else
+                    {
+                        <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">Not emailed</span>
+                    }
+                </div>
+                <p class="whitespace-pre-line text-sm text-slate-700">@item.Body</p>
+                @if (canEdit)
+                {
+                    <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                        @if (item.EmailedAt is null)
+                        {
+                            <form method="post" asp-action="Send" asp-route-club="@slug" asp-route-id="@team.Id" asp-route-announcementId="@item.Id">
+                                <button type="submit" class="btn-primary px-3 py-1">Send email</button>
+                            </form>
+                        }
+                        <form method="post" asp-action="Delete" asp-route-club="@slug" asp-route-id="@team.Id" asp-route-announcementId="@item.Id"
+                              data-confirm="Delete &quot;@item.Title&quot;? It's removed from this list, but anyone already emailed keeps their copy." data-confirm-title="Delete announcement" data-confirm-button="Delete" data-confirm-danger="true">
+                            <button type="submit" class="btn-danger px-3 py-1">Delete</button>
+                        </form>
+                    </div>
+                }
+            </article>
+        }
+    </div>
+}

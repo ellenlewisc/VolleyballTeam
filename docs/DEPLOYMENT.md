@@ -100,7 +100,24 @@ Invitations, password resets and announcements are sent through Azure Communicat
 
 7. **Apply** and save. Invite yourself at a second address to check delivery; check spam the first time.
 
-Each email costs a fraction of a cent. The managed domain has low sending limits, which suit one club; a custom domain (e.g. `noreply@yourclub.ca`) can replace it later by adding DNS records.
+Each email costs a fraction of a cent. The managed domain allows 5 emails a minute and 10 an hour per subscription, and that can't be raised. Announcements go out as one BCC email per team to stay within it, but invitations, password resets and announcements all share those 10 an hour ([ADR 0013](adr/0013-guardians-as-contacts.md)).
+
+### Custom sender domain (optional)
+
+A domain you own raises the limits to 30 emails a minute and 100 an hour (more on request), and its email is less likely to land in spam. Use a subdomain such as `mail.example.com`. It gets its own SPF record, so it doesn't clash with any email forwarding on the main domain. It also keeps spam complaints about announcements from affecting the main domain's reputation.
+
+1. Email Communication Service → **Provision domains** → **Add domain** → **Custom domain**, and enter `mail.example.com`.
+2. Add the records the portal shows at your DNS provider:
+   - the domain-verification TXT record
+   - an SPF TXT record
+   - two DKIM CNAME records
+
+   On Cloudflare, set the CNAMEs to **DNS only** (grey cloud), or DKIM verification fails.
+3. Add a DMARC TXT record at `_dmarc.mail.example.com`: `v=DMARC1; p=none; rua=mailto:<an address you read>`. Gmail and Yahoo expect DMARC from bulk senders.
+4. Click **Verify** for each record. DNS can take minutes to hours.
+5. Optionally, under **MailFrom addresses**, set the display name people see (one name for every club, since the app has one sender).
+6. Communication Service → **Email → Domains** → **Connect domain**, and choose the custom domain.
+7. Change `Email__SenderAddress` to `DoNotReply@mail.example.com` and save.
 
 Locally, leave `Email` empty: `appsettings.Development.json` sets `Email:LogBodyWhenNotConfigured`, so emails (including invitation and reset links) are written to the console instead.
 

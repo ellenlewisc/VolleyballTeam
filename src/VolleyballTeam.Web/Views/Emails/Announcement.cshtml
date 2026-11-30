@@ -1,0 +1,41 @@
+@using VolleyballTeam.Web.Email
+@model AnnouncementEmailModel
+@{
+    Layout = "/Views/Emails/_EmailLayout.cshtml";
+    ViewData["Branding"] = Model.Branding;
+    ViewData["UnsubscribeUrl"] = Model.UnsubscribeUrl;
+}
+<p style="margin:0 0 4px;font-size:13px;color:#475569;">@Model.TeamName</p>
+<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">@Model.Title</h1>
+<p style="margin:0 0 16px;">
+    @foreach (var line in Model.Body.ReplaceLineEndings("\n").Split('\n'))
+    {
+        @line<br />
+    }
+</p>
+@if (Model.AuthorName is not null)
+{
+    <p style="margin:0 0 24px;color:#475569;">&mdash; @Model.AuthorName</p>
+}
+@if (Model.Events.Count > 0)
+{
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e8f0;">
+        <tr>
+            <td style="padding:16px 0 8px;font-size:13px;font-weight:bold;color:#475569;">Coming up (@Model.TimeZoneLabel time)</td>
+        </tr>
+        @foreach (var item in Model.Events)
+        {
+            <tr>
+                <td style="padding:6px 0;font-size:14px;@(item.IsCancelled ? "color:#94a3b8;" : "")">
+                    <strong style="@(item.IsCancelled ? "text-decoration:line-through;" : "")">@EventNames.Heading(item)</strong>
+                    @if (item.IsCancelled)
+                    {
+                        <span style="color:#b91c1c;font-weight:bold;"> Cancelled</span>
+                    }
+                    <br />
+                    <span style="color:#475569;">@EventNames.When(item)@(item.Location is null ? "" : $" · {item.Location}")</span>
+                </td>
+            </tr>
+        }
+    </table>
+}

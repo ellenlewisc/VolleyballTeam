@@ -25,6 +25,11 @@
                     <tr>
                         <td style="padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
                             Sent by Volleyball Team Manager for @branding.ClubName.
+                            @if (ViewData["UnsubscribeUrl"] is string unsubscribeUrl)
+                            {
+                                <br />
+                                <a href="@unsubscribeUrl" style="color:#64748b;">Stop getting these emails</a>
+                            }
                         </td>
                     </tr>
                 </table>

@@ -1,0 +1,63 @@
+@model AnnouncementFormViewModel
+@{
+    var team = Model.Team!;
+    var audience = Model.Audience!;
+    var slug = Tenant.Club!.Slug;
+    ViewData["Title"] = "New announcement";
+}
+
+<div class="card mx-auto max-w-2xl">
+    <p class="mb-1 text-sm text-slate-500">
+        <a class="hover:underline" asp-action="Index" asp-route-club="@slug" asp-route-id="@team.Id">@team.DisplayName announcements</a> · @team.SeasonName
+    </p>
+    <h1 class="mb-4 text-2xl font-bold">New announcement</h1>
+
+    <div class="mb-6 rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+        @if (audience.Emails.Count == 0)
+        {
+            <p>No one will be emailed yet: there are no guardians on this roster and no staff with email addresses. It will still be posted here.</p>
+        }
+        else
+        {
+            <p>
+                Emailed to <strong>@audience.Emails.Count</strong> @(audience.Emails.Count == 1 ? "person" : "people"):
+                @audience.GuardianCount @(audience.GuardianCount == 1 ? "guardian" : "guardians") and @audience.StaffCount staff.
+                @if (audience.UnsubscribedCount > 0)
+                {
+                    <span>@audience.UnsubscribedCount unsubscribed @(audience.UnsubscribedCount == 1 ? "guardian is" : "guardians are") left out.</span>
+                }
+            </p>
+            <p class="mt-1 text-slate-500">Everyone is BCC'd, so no one sees the other addresses. Replies come to you.</p>
+        }
+    </div>
+
+    <form method="post" asp-action="Create" asp-route-club="@slug" asp-route-id="@team.Id" class="space-y-4">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div>
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-input" />
+            <span asp-validation-for="Title"></span>
+        </div>
+
+        <div>
+            <label asp-for="Body" class="form-label"></label>
+            <textarea asp-for="Body" class="form-input" rows="8"></textarea>
+            <span asp-validation-for="Body"></span>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm">
+            <input asp-for="IncludeSchedule" class="size-4 rounded border-slate-300" />
+            @Html.DisplayNameFor(m => m.IncludeSchedule)
+        </label>
+
+        <div class="flex gap-3">
+            <button type="submit" class="btn-primary">@(audience.Emails.Count == 0 ? "Post" : "Post and email")</button>
+            <a class="btn-secondary" asp-action="Index" asp-route-club="@slug" asp-route-id="@team.Id">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

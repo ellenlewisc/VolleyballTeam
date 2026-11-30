@@ -15,4 +15,5 @@ public class TeamSeason : TenantModel
     public ICollection<TeamSeasonStaff> Staff { get; set; } = [];
     public ICollection<RosterEntry> Roster { get; set; } = [];
     public ICollection<TeamEvent> Events { get; set; } = [];
+    public ICollection<Announcement> Announcements { get; set; } = [];
 }
