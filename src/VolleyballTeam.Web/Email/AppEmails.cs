@@ -5,11 +5,20 @@ using VolleyballTeam.Domain.Enums;
 using VolleyballTeam.Infrastructure.Email;
 using VolleyballTeam.Infrastructure.Services;
 using VolleyballTeam.Infrastructure.Tenancy;
+using VolleyballTeam.Web.Tenancy;
 using VolleyballTeam.Web.ViewModels;
 
 namespace VolleyballTeam.Web.Email;
 
-public record EmailBranding(string ClubName, string PrimaryColor);
+public record EmailBranding(string ClubName, string PrimaryColor)
+{
+    public static EmailBranding Default { get; } = new("Volleyball Team Manager", ClubTheme.DefaultPrimary);
+
+    public string TextColor => ClubTheme.TextOn(PrimaryColor);
+
+    // A light club color can't be read as link text on white, so links fall back to the default blue.
+    public string LinkColor => TextColor == ClubTheme.LightText ? PrimaryColor : ClubTheme.DefaultPrimary;
+}
 
 public record InvitationEmailModel(EmailBranding Branding, string InviterName, string RoleDescription, string AcceptUrl, int ValidDays);
 
@@ -37,7 +46,7 @@ public class AppEmails(RazorViewRenderer renderer, EmailSender sender)
 
     public async Task<bool> SendPasswordResetAsync(Club? club, string email, string firstName, string resetUrl, CancellationToken cancellationToken)
     {
-        var branding = club is null ? new EmailBranding("Volleyball Team Manager", "#1d4ed8") : Brand(club);
+        var branding = club is null ? EmailBranding.Default : Brand(club);
         var html = await renderer.RenderAsync("/Views/Emails/PasswordReset.cshtml", new PasswordResetEmailModel(branding, firstName, resetUrl));
         var text = $"Hi {firstName},\n\nSomeone asked to reset your Volleyball Team Manager password. If it was you, choose a new one here:\n{resetUrl}\n\n"
             + "If it wasn't you, ignore this email; your password hasn't changed.";
@@ -81,5 +90,6 @@ public class AppEmails(RazorViewRenderer renderer, EmailSender sender)
         return await sender.SendBccAsync(message, cancellationToken);
     }
 
-    private static EmailBranding Brand(Club club) => new(club.Name, club.PrimaryColor);
+    private static EmailBranding Brand(Club club) =>
+        new(club.Name, ClubService.IsHexColor(club.PrimaryColor) ? club.PrimaryColor : ClubTheme.DefaultPrimary);
 }

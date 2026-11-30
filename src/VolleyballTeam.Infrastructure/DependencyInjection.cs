@@ -1,4 +1,5 @@
 using Azure.Communication.Email;
+using Azure.Storage.Blobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,7 @@ using VolleyballTeam.Infrastructure.Data;
 using VolleyballTeam.Infrastructure.Data.Interceptors;
 using VolleyballTeam.Infrastructure.Seeding;
 using VolleyballTeam.Infrastructure.Services;
+using VolleyballTeam.Infrastructure.Storage;
 using VolleyballTeam.Infrastructure.Tenancy;
 
 namespace VolleyballTeam.Infrastructure;
@@ -64,6 +66,17 @@ public static class DependencyInjection
                 : new EmailClient(email.ConnectionString);
         }));
         services.AddScoped<EmailSender>();
+
+        services.AddMemoryCache();
+        services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
+        services.AddSingleton(provider => new Lazy<BlobServiceClient>(() =>
+        {
+            var storage = provider.GetRequiredService<IOptions<StorageOptions>>().Value;
+            return storage.IsConfigured
+                ? new BlobServiceClient(storage.ConnectionString)
+                : throw new InvalidOperationException("Storage:ConnectionString is not configured.");
+        }));
+        services.AddSingleton<BlobStorageService>();
 
         return services;
     }

@@ -75,5 +75,19 @@ public class ClubSettingsViewModel
     [Display(Name = "Time zone")]
     public string TimeZoneId { get; set; } = "UTC";
 
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Choose a color.")]
+    [Display(Name = "Main color")]
+    public string PrimaryColor { get; set; } = "#1d4ed8";
+
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$", ErrorMessage = "Choose a color.")]
+    [Display(Name = "Accent color")]
+    public string SecondaryColor { get; set; } = "#f59e0b";
+
     public IReadOnlyList<TimeZoneChoice> TimeZones { get; set; } = ClubTime.Choices;
+
+    public bool HasLogo { get; set; }
+    public string? LogoVersion { get; set; }
+    public bool StorageConfigured { get; set; }
 }

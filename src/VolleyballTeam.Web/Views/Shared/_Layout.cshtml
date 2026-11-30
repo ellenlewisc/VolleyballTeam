@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Authorization
 @using VolleyballTeam.Web.Authorization
 @using VolleyballTeam.Web.Tenancy
 @inject IAuthorizationService AuthorizationService
@@ -18,11 +18,17 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
-    <header class="bg-club text-white shadow">
+    <header class="bg-club text-on-club shadow">
         <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3">
             @if (club is not null)
             {
-                <a class="text-lg font-bold tracking-tight" asp-controller="Club" asp-action="Index" asp-route-club="@club.Slug">@club.Name</a>
+                <a class="flex items-center gap-3 text-lg font-bold tracking-tight" asp-controller="Club" asp-action="Index" asp-route-club="@club.Slug">
+                    @if (club.LogoBlobPath is not null)
+                    {
+                        <img src="@Url.Action("Index", "ClubLogo", new { club = club.Slug, v = System.IO.Path.GetFileNameWithoutExtension(club.LogoBlobPath) })" alt="" class="h-9 w-auto max-w-32 rounded bg-white object-contain p-0.5" />
+                    }
+                    <span>@club.Name</span>
+                </a>
             }
             else
             {
@@ -32,25 +38,25 @@
             <nav class="flex flex-wrap items-center gap-3 text-sm">
                 @if (isClubAdmin)
                 {
-                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-white/15" asp-controller="Seasons" asp-action="Index" asp-route-club="@club!.Slug">Seasons</a>
-                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-white/15" asp-controller="Teams" asp-action="Index" asp-route-club="@club!.Slug">Teams</a>
-                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-white/15" asp-controller="Members" asp-action="Index" asp-route-club="@club!.Slug">Users</a>
-                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-white/15" asp-controller="ClubSettings" asp-action="Index" asp-route-club="@club!.Slug">Settings</a>
+                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-on-club/15" asp-controller="Seasons" asp-action="Index" asp-route-club="@club!.Slug">Seasons</a>
+                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-on-club/15" asp-controller="Teams" asp-action="Index" asp-route-club="@club!.Slug">Teams</a>
+                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-on-club/15" asp-controller="Members" asp-action="Index" asp-route-club="@club!.Slug">Users</a>
+                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-on-club/15" asp-controller="ClubSettings" asp-action="Index" asp-route-club="@club!.Slug">Settings</a>
                 }
                 @if (club is not null && User.Identity?.IsAuthenticated == true)
                 {
-                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-white/15" asp-controller="Players" asp-action="Index" asp-route-club="@club.Slug">Players</a>
+                    <a class="rounded-md px-3 py-1.5 font-semibold hover:bg-on-club/15" asp-controller="Players" asp-action="Index" asp-route-club="@club.Slug">Players</a>
                 }
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <span class="hidden opacity-90 sm:inline">@User.Identity.Name</span>
                     <form asp-controller="Account" asp-action="Logout" method="post">
-                        <button type="submit" class="rounded-md bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25">Sign out</button>
+                        <button type="submit" class="rounded-md bg-on-club/15 px-3 py-1.5 font-semibold hover:bg-on-club/25">Sign out</button>
                     </form>
                 }
                 else
                 {
-                    <a class="rounded-md bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25" asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a class="rounded-md bg-on-club/15 px-3 py-1.5 font-semibold hover:bg-on-club/25" asp-controller="Account" asp-action="Login">Sign in</a>
                 }
             </nav>
         </div>

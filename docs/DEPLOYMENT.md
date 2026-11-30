@@ -121,6 +121,18 @@ A domain you own raises the limits to 30 emails a minute and 100 an hour (more o
 
 Locally, leave `Email` empty: `appsettings.Development.json` sets `Email:LogBodyWhenNotConfigured`, so emails (including invitation and reset links) are written to the console instead.
 
+## 10. File storage (club logos)
+
+Club logos are stored in a private Blob Storage container and shown through short-lived read-only links. Until this is set up, Club settings says logo uploads aren't available; everything else works.
+
+1. Portal → **Storage accounts** → **Create**: resource group `rg-volleyball`, a globally unique name (lowercase letters and digits), same region, **Primary service: Azure Blob Storage**, **Performance: Standard**, **Redundancy: LRS**. Leave **Allow enabling anonymous access on individual containers** off.
+2. Open it → **Security + networking → Access keys** → copy **Connection string** (key1).
+3. Web app → **Environment variables → App settings**, add `Storage__ConnectionString` with that value, and **Apply**.
+
+The app creates its private `club-files` container on the first upload. A logo costs fractions of a cent a month.
+
+Locally, `appsettings.Development.json` points at the Azurite storage emulator (`UseDevelopmentStorage=true`). Start it in PowerShell with `npx azurite --silent --location "$env:TEMP/azurite"` before uploading a logo; without it, the upload reports an error after a few seconds.
+
 ## Expected behaviour on the free tier
 
 - The first request after a quiet period can take 30–60 seconds while the app and database wake up. The database connection retries automatically.
