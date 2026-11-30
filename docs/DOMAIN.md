@@ -81,7 +81,7 @@ erDiagram
 | `Guardian` | `TenantModel` | PlayerId, FirstName, LastName, Email, Relationship, UnsubscribedAt?, UnsubscribeToken |
 | `RosterEntry` | `TenantModel` | TeamSeasonId, PlayerId, JerseyNumber, PrimaryPosition, SecondaryPosition?, JoinedOn, LeftOn? |
 | `TeamEvent` | `TenantModel` | TeamSeasonId, `EventType`, Title?, StartUtc, EndUtc, Location?, Opponent? (games only), Notes?, CancelledAt? |
-| `Announcement` *(slice 5)* | `TenantModel` | TeamSeasonId, Title, Body, PublishedAt, EmailedAt?, RecipientCount |
+| `Announcement` | `TenantModel` | TeamSeasonId, Title, Body, IncludeSchedule, UnsubscribeToken, EmailedAt?, RecipientCount (posted time is `CreatedAt`) |
 | `Invitation` | `TenantModel` | Email, TokenHash, ExpiresAt, AcceptedAt?, `ClubRole`, TeamSeasonId?, `StaffRole`? |
 | `Drill` *(Phase 2)* | `TenantModel` | Name, Description, `SkillFocus`, DurationMinutes, MinPlayers, MaxPlayers, Equipment, `Intensity` |
 | `PracticePlan` *(Phase 2)* | `TenantModel` | TeamSeasonId, Title, Focus, `PlanStatus` |

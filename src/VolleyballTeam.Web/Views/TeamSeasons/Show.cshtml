@@ -21,6 +21,7 @@
     <div class="flex flex-wrap gap-2">
         <a class="btn-primary" asp-controller="Schedule" asp-action="Index" asp-route-club="@slug" asp-route-id="@team.Id">Schedule</a>
         <a class="btn-primary" asp-controller="Roster" asp-action="Index" asp-route-club="@slug" asp-route-id="@team.Id">Roster</a>
+        <a class="btn-primary" asp-controller="Announcements" asp-action="Index" asp-route-club="@slug" asp-route-id="@team.Id">Announcements</a>
         @if (Model.Access.CanEdit)
         {
             <a class="btn-secondary" asp-action="Edit" asp-route-club="@slug" asp-route-id="@team.Id">Edit</a>

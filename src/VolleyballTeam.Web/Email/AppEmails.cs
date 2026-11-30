@@ -1,6 +1,10 @@
+using System.Globalization;
+using System.Text;
 using VolleyballTeam.Domain.Entities;
 using VolleyballTeam.Domain.Enums;
 using VolleyballTeam.Infrastructure.Email;
+using VolleyballTeam.Infrastructure.Services;
+using VolleyballTeam.Infrastructure.Tenancy;
 using VolleyballTeam.Web.ViewModels;
 
 namespace VolleyballTeam.Web.Email;
@@ -10,6 +14,9 @@ public record EmailBranding(string ClubName, string PrimaryColor);
 public record InvitationEmailModel(EmailBranding Branding, string InviterName, string RoleDescription, string AcceptUrl, int ValidDays);
 
 public record PasswordResetEmailModel(EmailBranding Branding, string FirstName, string ResetUrl);
+
+public record AnnouncementEmailModel(
+    EmailBranding Branding, string TeamName, string Title, string Body, string? AuthorName, IReadOnlyList<EventRow> Events, string TimeZoneLabel, string UnsubscribeUrl);
 
 public class AppEmails(RazorViewRenderer renderer, EmailSender sender)
 {
@@ -36,6 +43,42 @@ public class AppEmails(RazorViewRenderer renderer, EmailSender sender)
             + "If it wasn't you, ignore this email; your password hasn't changed.";
 
         return await sender.SendAsync(new EmailMessage(email, "Reset your password", html, text), cancellationToken);
+    }
+
+    public async Task<bool> SendAnnouncementAsync(
+        Club club, AnnouncementRow announcement, string teamName, IReadOnlyList<EventRow> events, IReadOnlyList<string> recipients,
+        string? replyTo, string unsubscribeUrl, CancellationToken cancellationToken)
+    {
+        var timeZone = ClubTime.Label(club.TimeZoneId);
+        var model = new AnnouncementEmailModel(
+            Brand(club), teamName, announcement.Title, announcement.Body, announcement.AuthorName, events, timeZone, unsubscribeUrl);
+        var html = await renderer.RenderAsync("/Views/Emails/Announcement.cshtml", model);
+
+        var text = new StringBuilder()
+            .AppendLine(CultureInfo.InvariantCulture, $"{teamName}: {announcement.Title}")
+            .AppendLine()
+            .AppendLine(announcement.Body);
+
+        if (announcement.AuthorName is not null)
+        {
+            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"- {announcement.AuthorName}");
+        }
+
+        if (events.Count > 0)
+        {
+            text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Coming up ({timeZone} time):");
+            foreach (var item in events)
+            {
+                var place = item.Location is null ? "" : $", {item.Location}";
+                var cancelled = item.IsCancelled ? " (CANCELLED)" : "";
+                text.AppendLine(CultureInfo.InvariantCulture, $"* {EventNames.Heading(item)}{cancelled}: {EventNames.When(item)}{place}");
+            }
+        }
+
+        text.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Stop getting these emails: {unsubscribeUrl}");
+
+        var message = new BulkEmailMessage(recipients, $"{teamName}: {announcement.Title}", html, text.ToString(), replyTo);
+        return await sender.SendBccAsync(message, cancellationToken);
     }
 
     private static EmailBranding Brand(Club club) => new(club.Name, club.PrimaryColor);

@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<InvitationService>();
         services.AddScoped<ScheduleService>();
         services.AddScoped<ClubService>();
+        services.AddScoped<AnnouncementService>();
 
         services.Configure<BootstrapOptions>(configuration.GetSection(BootstrapOptions.SectionName));
         services.AddScoped<BootstrapSeeder>();

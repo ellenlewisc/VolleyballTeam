@@ -49,7 +49,7 @@ Delivered in slices, each its own pull request and migration:
 2. **Players and roster:** club player directory, roster per team season, guardian contacts, roster CSV import and export (CsvHelper)
 3. **Members, invitations and email:** member admin (roles, deactivation), staff invitations, password reset, Azure Communication Services email
 4. **Schedule:** practices, games, tournaments, with location and opponent, weekly repeats and cancellations, in the club time zone (set in Club settings)
-5. **Announcements:** posted to a team season and emailed to guardians and staff, with unsubscribe
+5. **Announcements:** posted to a team season and emailed to guardians and staff as one BCC email, with the next events and an unsubscribe link
 6. **Club branding:** colors and logo (Blob Storage with SAS), added to Club settings
 7. **Cleanup:** drop the Phase 0 team columns and table
 
