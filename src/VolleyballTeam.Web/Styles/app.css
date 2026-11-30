@@ -5,10 +5,12 @@
 :root {
   --club-primary: #1d4ed8;
   --club-secondary: #f59e0b;
+  --club-on-primary: #ffffff;
 }
 
 @theme inline {
   --color-club: var(--club-primary);
+  --color-on-club: var(--club-on-primary);
   --color-club-accent: var(--club-secondary);
 }
 
@@ -20,7 +22,7 @@
   }
 
   .btn-primary {
-    @apply bg-club text-white hover:brightness-110 focus-visible:outline-club;
+    @apply bg-club text-on-club hover:brightness-110 focus-visible:outline-club;
   }
 
   .btn-secondary {

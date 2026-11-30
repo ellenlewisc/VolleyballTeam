@@ -9,6 +9,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="CsvHelper" />
     <PackageReference Include="Azure.Communication.Email" />
+    <PackageReference Include="Azure.Storage.Blobs" />
+    <PackageReference Include="MimeTypes" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
   </ItemGroup>
 
 </Project>

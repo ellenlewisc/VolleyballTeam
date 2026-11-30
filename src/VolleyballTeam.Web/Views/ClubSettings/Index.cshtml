@@ -4,30 +4,76 @@
     var slug = Tenant.Club!.Slug;
 }
 
-<div class="card mx-auto max-w-lg">
-    <h1 class="mb-1 text-2xl font-bold">Club settings</h1>
-    <p class="mb-6 text-sm text-slate-500">The time zone is used for every team's schedule.</p>
+<div class="mx-auto max-w-lg space-y-6">
+    <div class="card">
+        <h1 class="mb-1 text-2xl font-bold">Club settings</h1>
+        <p class="mb-6 text-sm text-slate-500">The time zone is used for every team's schedule. The colors are used across the site and in emails.</p>
 
-    <form method="post" asp-action="Index" asp-route-club="@slug" class="space-y-4">
-        <div asp-validation-summary="ModelOnly"></div>
+        <form method="post" asp-action="Index" asp-route-club="@slug" class="space-y-4">
+            <div asp-validation-summary="ModelOnly"></div>
 
-        <div>
-            <label asp-for="Name" class="form-label"></label>
-            <input asp-for="Name" class="form-input" />
-            <span asp-validation-for="Name"></span>
-        </div>
+            <div>
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-input" />
+                <span asp-validation-for="Name"></span>
+            </div>
 
-        <div>
-            <label asp-for="TimeZoneId" class="form-label"></label>
-            <select asp-for="TimeZoneId" class="form-input" asp-items="@(new SelectList(Model.TimeZones, nameof(TimeZoneChoice.Id), nameof(TimeZoneChoice.Label)))"></select>
-            <span asp-validation-for="TimeZoneId"></span>
-        </div>
+            <div>
+                <label asp-for="TimeZoneId" class="form-label"></label>
+                <select asp-for="TimeZoneId" class="form-input" asp-items="@(new SelectList(Model.TimeZones, nameof(TimeZoneChoice.Id), nameof(TimeZoneChoice.Label)))"></select>
+                <span asp-validation-for="TimeZoneId"></span>
+            </div>
 
-        <div class="flex gap-3">
-            <button type="submit" class="btn-primary">Save</button>
-            <a class="btn-secondary" asp-controller="Club" asp-action="Index" asp-route-club="@slug">Cancel</a>
-        </div>
-    </form>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label asp-for="PrimaryColor" class="form-label"></label>
+                    <input asp-for="PrimaryColor" type="color" class="h-10 w-full cursor-pointer rounded-md border border-slate-300 p-1" />
+                    <span asp-validation-for="PrimaryColor"></span>
+                    <p class="mt-1 text-xs text-slate-500">Header and buttons</p>
+                </div>
+                <div>
+                    <label asp-for="SecondaryColor" class="form-label"></label>
+                    <input asp-for="SecondaryColor" type="color" class="h-10 w-full cursor-pointer rounded-md border border-slate-300 p-1" />
+                    <span asp-validation-for="SecondaryColor"></span>
+                    <p class="mt-1 text-xs text-slate-500">Stripe under the header</p>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit" class="btn-primary">Save</button>
+                <a class="btn-secondary" asp-controller="Club" asp-action="Index" asp-route-club="@slug">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="mb-1 text-lg font-bold">Logo</h2>
+        <p class="mb-4 text-sm text-slate-500">Shown in the header. PNG, JPEG or WebP, up to 1 MB. A wide logo on a transparent or white background works best.</p>
+
+        @if (Model.HasLogo)
+        {
+            <div class="mb-4 flex items-center gap-4">
+                <img src="@Url.Action("Index", "ClubLogo", new { club = slug, v = Model.LogoVersion })" alt="Current logo" class="h-16 w-auto max-w-48 rounded border border-slate-200 bg-white object-contain p-1" />
+                <form method="post" asp-action="RemoveLogo" asp-route-club="@slug"
+                      data-confirm="Remove the club logo? The header will show just the club name." data-confirm-title="Remove logo" data-confirm-button="Remove" data-confirm-danger="true">
+                    <button type="submit" class="btn-danger px-3 py-1">Remove</button>
+                </form>
+            </div>
+        }
+
+        @if (Model.StorageConfigured)
+        {
+            <form method="post" enctype="multipart/form-data" asp-action="Logo" asp-route-club="@slug" class="flex flex-wrap items-center gap-3">
+                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required
+                       class="block text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-slate-200" />
+                <button type="submit" class="btn-primary">@(Model.HasLogo ? "Replace logo" : "Upload logo")</button>
+            </form>
+        }
+        else
+        {
+            <p class="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Logo uploads need file storage, which isn't set up yet.</p>
+        }
+    </div>
 </div>
 
 @section Scripts {
