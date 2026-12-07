@@ -1,6 +1,6 @@
 # 0005. Club as tenant, team-scoped roles
 
-- **Status:** Accepted
+- **Status:** Accepted. The team-level roles are amended by [ADR 0012](0012-seasons-and-team-history.md): staff are assigned per team season (`TeamSeasonStaff` with a `StaffRole`), and parents are email contacts ([ADR 0013](0013-guardians-as-contacts.md)).
 - **Date:** 2026-11-20
 
 ## Context

@@ -6,7 +6,7 @@ namespace VolleyballTeam.Web.ViewModels;
 
 public record MembersPageViewModel(IReadOnlyList<PendingInvitation> Pending);
 
-public record MemberPageViewModel(MemberDetails Member, bool IsSelf);
+public record MemberPageViewModel(MemberDetails Member, bool IsSelf, IReadOnlyList<TeamOption> TeamsToAdd);
 
 public record TeamOption(int Id, string Name);
 
@@ -28,7 +28,7 @@ public class InviteFormViewModel
     [Display(Name = "Team")]
     public int? TeamSeasonId { get; set; }
 
-    [Display(Name = "Coaching role")]
+    [Display(Name = "Team role")]
     public StaffRole CoachingRole { get; set; } = Domain.Enums.StaffRole.AssistantCoach;
 
     public bool NeedsTeam => Role == UserRole.Coach;
@@ -41,7 +41,6 @@ public class InviteFormViewModel
 // What people see as a user's role; stored as the club role plus any team staff assignments.
 public enum UserRole
 {
-    Member,
     Coach,
     Admin,
 }

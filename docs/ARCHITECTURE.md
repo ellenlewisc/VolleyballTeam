@@ -40,7 +40,7 @@ sequenceDiagram
     M->>M: TenantContext.ClubId = 3 (404 if unknown)
     M->>A: continue
     A->>A: [Authorize] + ClubMembership for club 3?
-    A->>C: TeamAccess handler: TeamRole on team 12?
+    A->>C: TeamSeasonAccess handler: staff on team season 12?
     C->>S: RosterService.GetRoster(12)
     S->>D: query Players (global filter: ClubId == 3)
     D-->>B: roster view
@@ -50,8 +50,8 @@ sequenceDiagram
 
 1. **Read side:** a named EF Core query filter (`QueryFilters.Tenant`, `e => e.ClubId == CurrentClubId`) is applied to every `TenantModel` type in `OnModelCreating`. A forgotten `Where` can't leak rows. A second named filter hides soft-deleted rows ([ADR 0011](adr/0011-soft-delete-and-deactivation.md)), and code can ignore that one without dropping the tenant filter.
 2. **Write side:** a `SaveChangesInterceptor` sets `ClubId` on added entities and throws if a modified or added entity's `ClubId` doesn't match the current tenant.
-3. **Database keys:** child rows reference their parent by `(ClubId, ParentId)` against an alternate key on the parent. For example, a `TeamMembership` can only point at a team in its own club, and SQL Server itself rejects anything else.
-4. **Authorization:** `[Authorize]` on controllers, a club-membership requirement, and resource-based handlers for team access using `TeamRole`.
+3. **Database keys:** child rows reference their parent by `(ClubId, ParentId)` against an alternate key on the parent. For example, a `TeamSeasonStaff` row can only point at a team season in its own club, and SQL Server itself rejects anything else.
+4. **Authorization:** `[Authorize]` on controllers, a club-membership requirement, and a resource-based handler for team season access backed by `TeamSeasonAccessService` ([ADR 0012](adr/0012-seasons-and-team-history.md)).
 5. **Tests:** seed two clubs, then assert through services *and* HTTP endpoints that club A never sees, edits or deletes club B's data. These run in CI on every push.
 
 Ignoring `QueryFilters.Tenant` is allowed only in tenant resolution and platform-admin code, and every use is covered by a test.

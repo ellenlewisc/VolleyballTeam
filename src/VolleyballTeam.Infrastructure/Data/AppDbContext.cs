@@ -38,7 +38,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TenantContext 
         builder.ApplyConfiguration(new ClubConfiguration());
         builder.ApplyConfiguration(new TeamConfiguration());
         builder.ApplyConfiguration(new ClubMembershipConfiguration());
-        builder.ApplyConfiguration(new TeamMembershipConfiguration());
         builder.ApplyConfiguration(new SeasonConfiguration());
         builder.ApplyConfiguration(new TeamSeasonConfiguration());
         builder.ApplyConfiguration(new TeamSeasonStaffConfiguration());
@@ -54,7 +53,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TenantContext 
         ConfigureBaseModel<Club>(builder);
         ApplyTenantFilters<Team>(builder);
         ApplyTenantFilters<ClubMembership>(builder);
-        ApplyTenantFilters<TeamMembership>(builder);
         ApplyTenantFilters<Season>(builder);
         ApplyTenantFilters<TeamSeason>(builder);
         ApplyTenantFilters<TeamSeasonStaff>(builder);

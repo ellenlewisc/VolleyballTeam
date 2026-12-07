@@ -37,6 +37,30 @@ public partial class MemberEndpointTests(DatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task Admin_adds_a_user_to_a_team_from_their_user_page()
+    {
+        var admin = await fixture.AddMemberAsync(fixture.Alpha.Club, clubRole: ClubRole.Admin);
+        var staff = await fixture.AddMemberAsync(fixture.Alpha.Club);
+        using var client = fixture.Web.CreateClientFor(admin);
+        var userPath = $"/alpha/admin/users/{staff}";
+
+        var before = await (await client.GetAsync(userPath)).Content.ReadAsStringAsync();
+        var added = await client.PostAsync($"{userPath}/teams", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["teamSeasonId"] = fixture.Alpha.TeamSeasonId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["role"] = nameof(StaffRole.TeamManager),
+            ["__RequestVerificationToken"] = TokenPattern().Match(before).Groups[1].Value,
+        }));
+        var after = await (await client.GetAsync(userPath)).Content.ReadAsStringAsync();
+
+        Assert.Contains("no team", before, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, added.StatusCode);
+        Assert.Contains(fixture.Alpha.TeamName, after, StringComparison.Ordinal);
+        Assert.Contains("Team manager", after, StringComparison.Ordinal);
+        Assert.Contains(">Coach<", after, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Invitation_link_shows_the_sign_up_form_to_a_new_person()
     {
         string token;

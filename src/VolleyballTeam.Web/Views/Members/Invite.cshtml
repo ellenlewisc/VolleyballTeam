@@ -33,11 +33,10 @@
         <div>
             <label asp-for="Form.Role" class="form-label"></label>
             <select asp-for="Form.Role" class="form-input" data-invite-role>
-                <option value="@UserRole.Member">Member: can sign in; add them to a team later</option>
-                <option value="@UserRole.Coach">Coach: works with one team</option>
-                <option value="@UserRole.Admin">Admin: manages seasons, teams, players and users</option>
+                <option value="@UserRole.Coach">Coach / staff: works only with the team you choose</option>
+                <option value="@UserRole.Admin">Admin: manages the whole club (seasons, teams, players, users)</option>
             </select>
-            <p class="mt-1 text-xs text-slate-500">Players and parents aren't users: players go on a roster, and parents are guardians on their player.</p>
+            <p class="mt-1 text-xs text-slate-500">Staff can be added to more teams later from their user page. Players and parents aren't users: players go on a roster, and parents are guardians on their player.</p>
         </div>
 
         <div class="grid gap-3 sm:grid-cols-2" data-invite-coach-fields>

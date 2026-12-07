@@ -28,7 +28,7 @@
             <dt class="text-slate-500">Role</dt>
             <dd>@MembersController.DisplayRole(member.Role, member.Assignments.Any(a => a.SeasonStatus != SeasonStatus.Archived))</dd>
         </dl>
-        <p class="mb-4 text-xs text-slate-500">Coaches are users on a team's staff. Add or remove them from a team on the team's page.</p>
+        <p class="mb-4 text-xs text-slate-500">Admins can open every team. Everyone else only sees the teams they're on, listed under Teams.</p>
 
         @if (!canChange)
         {
@@ -80,6 +80,29 @@
                     </li>
                 }
             </ul>
+        }
+        <p class="mt-2 text-xs text-slate-500">To take someone off a team, use the Staff section on that team's page.</p>
+
+        @if (member.IsActive && Model.TeamsToAdd.Count > 0)
+        {
+            <form method="post" asp-action="AddToTeam" asp-route-club="@slug" asp-route-userId="@member.UserId" class="mt-4 space-y-3 border-t border-slate-100 pt-4">
+                <h3 class="text-sm font-semibold">Add to a team</h3>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label class="form-label" for="teamSeasonId">Team</label>
+                        <select class="form-input" id="teamSeasonId" name="teamSeasonId" required
+                                asp-items="@(new SelectList(Model.TeamsToAdd, nameof(TeamOption.Id), nameof(TeamOption.Name)))">
+                            <option value="">Choose a team…</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="staffRole">Team role</label>
+                        <select class="form-input" id="staffRole" name="role"
+                                asp-items="@(Enum.GetValues<StaffRole>().Select(r => new SelectListItem(StaffRoleNames.Title(r), r.ToString(), r == StaffRole.AssistantCoach)))"></select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Add to team</button>
+            </form>
         }
     </section>
 </div>

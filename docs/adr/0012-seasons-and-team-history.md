@@ -47,8 +47,8 @@ A former head coach therefore sees the seasons they coached but not the team's c
 - History is complete and cheap: past TeamSeasons are rows that never change.
 - Every team-scoped feature (roster, schedule, announcements) hangs off `TeamSeason`, so it inherits these access rules.
 - The Phase 0 schema is migrated in two releases (ADR 0010):
-  - **This release:** add the new tables and backfill them from `Teams.Season` and `TeamMemberships`. Those old columns and that table become unused.
-  - **A later cleanup migration:** drop them.
+  - **Phase 1, slice 1:** add the new tables and backfill them from `Teams.Season` and `TeamMemberships`. Those old columns and that table become unused.
+  - **Phase 1, slice 7:** a cleanup migration drops `Teams.Season`, `Teams.AgeGroup`, `Teams.Level` and the `TeamMemberships` table.
 
 ## Alternatives considered
 
