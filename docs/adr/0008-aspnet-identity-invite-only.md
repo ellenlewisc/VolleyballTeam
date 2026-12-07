@@ -12,7 +12,7 @@ Users are club admins, coaches and parents of minors. Nobody should be able to s
 We will use **ASP.NET Core Identity** (cookie auth, `IdentityUser<int>`) stored in the app database. Registration is **invite-only**:
 
 - Club admins invite coaches; coaches and team managers invite parents.
-- An invitation is a single-use, expiring token, emailed through the `EmailService`. Accepting it creates the account (or links an existing one) and the corresponding `ClubMembership` / `TeamMembership`.
+- An invitation is a single-use, expiring token, emailed through the `EmailService`. Accepting it creates the account (or links an existing one) and the corresponding `ClubMembership`, plus a `TeamSeasonStaff` row when the invitation is for a team. (In Phase 1, only staff and admins are invited; parents are email contacts, per [ADR 0013](0013-guardians-as-contacts.md).)
 - Email confirmation is required and lockout is enabled. External logins (e.g. Google) can be added later.
 
 ## Consequences

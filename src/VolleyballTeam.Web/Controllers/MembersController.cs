@@ -57,9 +57,35 @@ public class MembersController(
     public async Task<IActionResult> Show(int userId, CancellationToken cancellationToken)
     {
         var member = await members.GetAsync(userId, cancellationToken);
-        return member is null
-            ? NotFound()
-            : View(new MemberPageViewModel(member, member.UserId == User.GetUserId()));
+        if (member is null)
+        {
+            return NotFound();
+        }
+
+        var assigned = member.Assignments.Select(a => a.TeamSeasonId).ToHashSet();
+        var teamsToAdd = (await CurrentTeamOptionsAsync(cancellationToken)).Where(t => !assigned.Contains(t.Id)).ToList();
+        return View(new MemberPageViewModel(member, member.UserId == User.GetUserId(), teamsToAdd));
+    }
+
+    [HttpPost("{userId:int}/teams")]
+    public async Task<IActionResult> AddToTeam(int userId, int? teamSeasonId, StaffRole role, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (teamSeasonId is not int id)
+            {
+                throw new BusinessRuleException("Choose a team.");
+            }
+
+            await teams.AddStaffAsync(id, userId, role, cancellationToken);
+            Flash("Added to the team.");
+        }
+        catch (BusinessRuleException ex)
+        {
+            FlashFailure(ex.Message);
+        }
+
+        return RedirectToAction(nameof(Show), new { club = ClubSlug, userId });
     }
 
     [HttpPost("{userId:int}/role")]
@@ -188,15 +214,18 @@ public class MembersController(
         return RedirectToAction(nameof(Show), new { club = ClubSlug, userId });
     }
 
-    internal static string DisplayRole(ClubRole role, bool coachesATeam) =>
-        role == ClubRole.Member && coachesATeam ? nameof(UserRole.Coach) : role.ToString();
-
-    private async Task<InvitePageViewModel> InvitePageAsync(InviteFormViewModel form, CancellationToken cancellationToken)
+    internal static string DisplayRole(ClubRole role, bool coachesATeam) => role switch
     {
-        var options = (await teams.GetTeamSeasonsForUserAsync(User.GetUserId(), cancellationToken))
+        ClubRole.Member => coachesATeam ? nameof(UserRole.Coach) : "Staff · no team",
+        _ => role.ToString(),
+    };
+
+    private async Task<InvitePageViewModel> InvitePageAsync(InviteFormViewModel form, CancellationToken cancellationToken) =>
+        new(form, await CurrentTeamOptionsAsync(cancellationToken));
+
+    private async Task<List<TeamOption>> CurrentTeamOptionsAsync(CancellationToken cancellationToken) =>
+        (await teams.GetTeamSeasonsForUserAsync(User.GetUserId(), cancellationToken))
             .Where(t => t.SeasonStatus != SeasonStatus.Archived)
             .Select(t => new TeamOption(t.Id, $"{t.DisplayName} ({t.SeasonName})"))
             .ToList();
-        return new InvitePageViewModel(form, options);
-    }
 }

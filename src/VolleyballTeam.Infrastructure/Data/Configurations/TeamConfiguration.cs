@@ -10,11 +10,6 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
     {
         builder.Property(t => t.Name).HasMaxLength(100);
 
-        // Phase 0 columns now living on TeamSeason; nullable shadows keep the data until the cleanup migration.
-        builder.Property<string?>("Season").HasMaxLength(20);
-        builder.Property<string?>("AgeGroup").HasMaxLength(20);
-        builder.Property<string?>("Level").HasMaxLength(50);
-
         // Lets child rows reference (ClubId, TeamId) so the database rejects cross-club links.
         builder.HasAlternateKey(t => new { t.ClubId, t.Id });
 
